@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Exchange - Digital Public Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Digital Public Library</h1>
+        <p>Share a book, discover a new story!</p>
+    </header>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{{ url_for('my_borrowed_books') }}">My Borrowed Books</a>
+        <a href="{{ url_for('donation_history') }}">Donation History</a>
+        <a href="{{ url_for('exchange_requests') }}">Exchange Requests</a>
+        <a href="{{ url_for('exchange_history') }}">Exchange History</a>
+    </nav>
+
+    <main class="container">
+
+        <h2>Book Exchange</h2>
+        <p>Offer a book and tell others which book you would like in return.</p>
+
+        <h3>Submit Your Book for Exchange</h3>
+
+        <form action="{{ url_for('add_exchange') }}" method="POST">
+
+            <label>Your Name</label>
+            <input type="text" name="owner_name" required>
+
+            <label>Book You Want to Exchange</label>
+            <input type="text" name="offered_title" required>
+
+            <label>Author of the Book</label>
+            <input type="text" name="offered_author" required>
+
+            <label>Book You Want in Return</label>
+            <input type="text" name="desired_title" required>
+
+            <label>Category</label>
+            <input type="text" name="category" placeholder="e.g. Fiction, Science">
+
+            <label>Book Condition</label>
+            <select name="book_condition" required>
+                <option value="">Select condition</option>
+                <option value="New">New</option>
+                <option value="Like New">Like New</option>
+                <option value="Good">Good</option>
+                <option value="Acceptable">Acceptable</option>
+            </select>
+
+            <label>Description</label>
+            <textarea name="description" rows="4"
+                placeholder="Write a short description of your book"></textarea>
+
+            <button type="submit">Submit Exchange Request</button>
+
+        </form>
+
+        <hr>
+
+        <h3>Available Books for Exchange</h3>
+
+        {% for exchange in exchanges %}
+            <div class="donation-card">
+                <h3>{{ exchange['offered_title'] }}</h3>
+                <p><strong>Owner:</strong> {{ exchange['owner_name'] }}</p>
+                <p><strong>Author:</strong> {{ exchange['offered_author'] }}</p>
+                <p><strong>Wants in Return:</strong> {{ exchange['desired_title'] }}</p>
+                <p><strong>Category:</strong> {{ exchange['category'] or 'Not specified' }}</p>
+                <p><strong>Condition:</strong> {{ exchange['book_condition'] or 'Not specified' }}</p>
+                <p><strong>Description:</strong> {{ exchange['description'] or 'No description' }}</p>
+                
+<form action="{{ url_for('request_exchange', exchange_id=exchange['id']) }}" method="POST">
+
+    <label>Your Name</label>
+    <input type="text" name="requester_name"
+           placeholder="Enter your name" required>
+
+    <label>Message to Owner</label>
+    <textarea name="message" rows="3"
+              placeholder="Why would you like this exchange?"></textarea>
+
+    <button type="submit">Request Exchange</button>
+
+</form>
+
+            </div>
+        {% else %}
+            <p>No books are currently available for exchange.</p>
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>

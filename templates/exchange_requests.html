@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exchange Requests - Digital Public Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Digital Public Library</h1>
+        <p>Manage Your Book Exchange Requests</p>
+    </header>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{{ url_for('book_exchange') }}">Book Exchange</a>
+    </nav>
+
+    <main class="container">
+
+        <h2>Incoming Exchange Requests</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% for request in requests %}
+
+            <div class="donation-card">
+
+                <h3>{{ request['offered_title'] }}</h3>
+
+                <p>
+                    <strong>Book Owner:</strong>
+                    {{ request['owner_name'] }}
+                </p>
+
+                <p>
+                    <strong>Requested By:</strong>
+                    {{ request['requester_name'] }}
+                </p>
+
+                <p>
+                    <strong>Book Author:</strong>
+                    {{ request['offered_author'] }}
+                </p>
+
+                <p>
+                    <strong>Desired Book:</strong>
+                    {{ request['desired_title'] }}
+                </p>
+
+                <p>
+                    <strong>Message:</strong>
+                    {{ request['message'] or 'No message provided' }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ request['status'] }}
+                </p>
+
+                {% if request['status'] == 'Pending' %}
+
+                    <form action="{{ url_for('respond_exchange', request_id=request['id']) }}"
+                          method="POST">
+
+                        <button type="submit" name="action" value="Accepted">
+                            Accept
+                        </button>
+
+                        <button type="submit" name="action" value="Rejected">
+                            Reject
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <p>No exchange requests have been received yet.</p>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>

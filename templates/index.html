@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Public Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>📚 Digital Public Library</h1>
+        <p>Read • Share • Exchange • Grow</p>
+    </header>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#books">Browse Books</a>
+        <a href="#donate">Donate Books</a>
+        <a href="{{ url_for('book_exchange') }}">Book Exchange</a>
+        <a href="{{ url_for('my_borrowed_books') }}">My Borrowed Books</a>
+        <a href="{{ url_for('librarian_dashboard') }}">Librarian Dashboard</a>
+        <a href="{{ url_for('donation_history') }}">Donation History</a>
+
+    </nav>
+
+    <main class="container">
+        
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+        <h2>Welcome to Our Community Library!</h2>
+        <p>Discover books, share knowledge, and help everyone enjoy reading.</p>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="topSearchInput"
+                placeholder="Search by book title or author..."
+                
+            
+        </div>
+
+        
+<!-- Available Books Section -->
+
+<section id="books">
+    <h2>📚 Available Books</h2>
+    <p>Explore books available in our community library.</p>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by book title or category..."
+        
+    >
+
+    <div class="book-container">
+        {% for book in books %}
+        <div class="book-card">
+            
+            <img
+                src="{{ book['image_url'] or url_for('static',
+                filename='default-book.png')}}"
+                alt="{{ book['title'] }}"
+                class="book-cover"
+            >
+            
+
+            <h3>{{ book['title'] }}</h3>
+            <p><strong>Category:</strong>
+                {{ book['category'] or 'Not specified' }}
+            </p>
+            <p><strong>Price:</strong>
+                {{ '%.2f'|format(book['price']) if book['price'] is not none else 'Not specified' }}
+            </p>
+            <p><strong>Rating:</strong>
+                {{ book['rating'] or 'Not rated' }}/5
+            </p>
+            <p><strong>Quantity:</strong> {{ book['quantity'] }}</p>
+            <p><strong>Status:</strong>
+                {% if book['available'] and book['quantity'] > 0 %}
+                    Available
+                {% else %}
+                    Not available
+                {% endif %}
+            </p>
+            
+{% if book['quantity'] > 0 %}
+    <form action="{{ url_for('borrow_book', book_id=book['id']) }}" method="POST">
+        <label>Your name:</label>
+        <input
+            type="text"
+            name="borrower_name"
+            placeholder="Enter your name"
+            required
+        >
+        <button type="submit">Borrow Book</button>
+    </form>
+{% else %}
+    <p>This book is currently unavailable.</p>
+{% endif %}
+
+            {% if book['description'] %}
+            <details>
+                <summary>Read description</summary>
+                <p>{{ book['description'] }}</p>
+            </details>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No books have been added yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+        
+<section id="donate">
+    <h2>Donate a Book</h2>
+    <p>Give your old books a new life by sharing them with readers.</p>
+
+    <form action="{{ url_for('donate_book') }}" method="POST">
+        <label for="donor_name">Your Name:</label>
+        <input
+            type="text"
+            id="donor_name"
+            name="donor_name"
+            placeholder="Enter your name"
+            required
+        >
+
+        <label for="title">Book Title:</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="Enter book title"
+            required
+        >
+
+        <label for="author">Author:</label>
+        <input
+            type="text"
+            id="author"
+            name="author"
+            placeholder="Enter author name"
+            required
+        >
+
+        <label for="category">Category:</label>
+        <input
+            type="text"
+            id="category"
+            name="category"
+            placeholder="e.g. Fiction, Science, History"
+        >
+
+        <label for="quantity">Quantity:</label>
+        <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            value="1"
+            required
+        >
+
+        <button type="submit">Submit Donation</button>
+    </form>
+</section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Digital Public Library and Book Exchange System</p>
+        <p>Sharing books, spreading knowledge.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

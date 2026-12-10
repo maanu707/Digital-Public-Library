@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrowed Books</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>📚 My Borrowed Books</h1>
+        <p>View your borrowed books and return them when finished.</p>
+    </header>
+
+    <main>
+        <p><a href="{{ url_for('home') }}">← Back to Library</a></p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if records %}
+            <div class="book-container">
+                {% for record in records %}
+                    <div class="book-card">
+                        <h3>{{ record['title'] }}</h3>
+
+                        <p><strong>Author:</strong> {{ record['author'] or 'Unknown' }}</p>
+                        <p><strong>Borrower:</strong> {{ record['borrower_name'] }}</p>
+                        <p><strong>Borrowed on:</strong> {{ record['borrowed_at'] }}</p>
+                        <p><strong>Status:</strong> {{ record['status'] }}</p>
+
+                        {% if record['status'] == 'Borrowed' %}
+                            <form action="{{ url_for('return_book', record_id=record['record_id']) }}" method="POST">
+                                <button type="submit">Return Book</button>
+                            </form>
+                        {% else %}
+                            <p><strong>Returned on:</strong> {{ record['returned_at'] }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No borrowing records yet. Borrow a book from the library to see it here.</p>
+        {% endif %}
+    </main>
+
+</body>
+</html>

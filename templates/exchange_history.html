@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exchange History - Digital Public Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Digital Public Library</h1>
+        <p>Book Exchange History</p>
+    </header>
+
+    <nav>
+        <a href="{{ url_for('book_exchange') }}">Book Exchange</a>
+        <a href="{{ url_for('exchange_requests') }}">Exchange Requests</a>
+        <a href="{{ url_for('librarian_dashboard') }}">Librarian Dashboard</a>
+    </nav>
+
+    <main class="container">
+        <h2>Exchange History</h2>
+        <p>View all book exchange requests and their current status.</p>
+
+        
+<!-- Exchange Status Filters -->
+<div class="exchange-filters">
+    <button class="filter-btn active" onclick="filterExchanges('all', this)">All</button>
+    <button class="filter-btn" onclick="filterExchanges('pending', this)">Pending</button>
+    <button class="filter-btn" onclick="filterExchanges('accepted', this)">Accepted</button>
+    <button class="filter-btn" onclick="filterExchanges('rejected', this)">Rejected</button>
+</div>
+
+
+<!-- Exchange History Search -->
+<div class="exchange-search">
+    <input
+        type="text"
+        id="exchangeSearch"
+        placeholder="Search by book title, owner or requester..."
+        onkeyup="searchExchanges()"
+    >
+</div>
+
+
+        
+<!-- Exchange Summary Cards -->
+<div class="exchange-summary">
+
+    <div class="exchange-summary-card">
+        <h3>Total Requests</h3>
+        <p>{{ summary['total'] }}</p>
+    </div>
+
+    <div class="exchange-summary-card pending">
+        <h3>Pending</h3>
+        <p>{{ summary['pending'] }}</p>
+    </div>
+
+    <div class="exchange-summary-card accepted">
+        <h3>Accepted</h3>
+        <p>{{ summary['accepted'] }}</p>
+    </div>
+
+    <div class="exchange-summary-card rejected">
+        <h3>Rejected</h3>
+        <p>{{ summary['rejected'] }}</p>
+    </div>
+
+</div>
+
+
+        <div class="donation-list">
+            {% for item in history %}
+                <div class="exchange-history-card">
+                    <h3>{{ item['offered_title'] }}</h3>
+
+                    <p><strong>Owner:</strong> {{ item['owner_name'] }}</p>
+                    <p><strong>Author:</strong> {{ item['offered_author'] }}</p>
+                    <p><strong>Requested by:</strong> {{ item['requester_name'] }}</p>
+                    <p><strong>Desired Book:</strong> {{ item['desired_title'] }}</p>
+                    <p><strong>Message:</strong> {{ item['message'] or 'No message provided' }}</p>
+                    <p><strong>Request Date:</strong> {{ item['requested_at'] }}</p>
+                    <p><strong>Response Date:</strong> {{ item['responded_at'] or 'Not responded yet' }}</p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="exchange-status status-{{ item['status']|lower }}">
+                            {{ item['status'] }}
+                        </span>
+                    </p>
+
+
+                </div>
+            {% else %}
+                <p>No exchange history available yet.</p>
+            {% endfor %}
+        </div>
+    </main>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

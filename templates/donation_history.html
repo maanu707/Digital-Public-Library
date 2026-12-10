@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Donation History - Digital Public Library</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Donation History</h1>
+        <p>View all book donation requests</p>
+    </header>
+
+    <main class="donation-history">
+
+        <a href="{{ url_for('librarian_dashboard') }}">
+            Back to Librarian Dashboard
+        </a>
+
+        <h2>All Donations</h2>
+        
+<!-- Donation Summary Cards -->
+<div class="donation-summary">
+
+    <div class="summary-card pending">
+        <h3>Pending Donations</h3>
+        <p>{{ pending_count }}</p>
+    </div>
+
+    <div class="summary-card approved">
+        <h3>Approved Donations</h3>
+        <p>{{ approved_count }}</p>
+    </div>
+
+    <div class="summary-card rejected">
+        <h3>Rejected Donations</h3>
+        <p>{{ rejected_count }}</p>
+    </div>
+
+</div>
+
+
+        {% if donations %}
+
+        <div class="donation-list">
+
+            {% for donation in donations %}
+
+            <div class="donation-card">
+
+                <h3>{{ donation['title'] }}</h3>
+
+                <p>
+                    <strong>Donor:</strong>
+                    {{ donation['donor_name'] }}
+                </p>
+
+                <p>
+                    <strong>Author:</strong>
+                    {{ donation['author'] }}
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ donation['category'] }}
+                </p>
+
+                
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status-badge {{ donation['status']|lower }}">
+                     {{ donation['status'] }}
+                    </span>
+                </p>
+
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ donation['status'] }}
+                </p>
+
+                <p>
+                    <strong>Donation Date:</strong>
+                    {{ donation['donated_at'] }}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <p>No donation records found.</p>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

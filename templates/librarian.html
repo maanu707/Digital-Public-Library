@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Dashboard - Digital Public Library</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border-top: 4px solid #315b45;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+            color: #315b45;
+            margin: 0;
+        }
+
+        .dashboard-section {
+            margin-top: 35px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .dashboard-links {
+            display: inline-block;
+            margin: 15px 0;
+            padding: 12px 20px;
+            background: #315b45;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .dashboard-links:hover {
+            background: #244333;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Librarian Dashboard</h1>
+    <p>Manage your Digital Public Library</p>
+</header>
+
+<nav>
+    <a href="{{ url_for('home') }}">Back to Library</a>
+</nav>
+
+<main class="container">
+
+    <!-- Dashboard Statistics -->
+
+    <h2>Library Overview</h2>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>📚 Total Books</h3>
+            <p>{{ total_books|default(0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>📖 Borrowed Books</h3>
+            <p>{{ borrowed_books|default(0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>🎁 Total Donations</h3>
+            <p>{{ total_donations|default(0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>🔄 Exchange Listings</h3>
+            <p>{{ total_exchanges|default(0) }}</p>
+        </div>
+
+    </div>
+
+    <!-- Pending Exchange Requests -->
+
+    <div class="dashboard-card">
+        <h3>⏳ Pending Exchange Requests</h3>
+        <p style="font-size: 30px; font-weight: bold; color: #315b45;">
+            {{ pending_requests|default(0) }}
+        </p>
+
+        <a class="dashboard-links"
+           href="{{ url_for('exchange_requests') }}">
+            View Exchange Requests
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Donation Management -->
+
+    <section class="dashboard-section">
+
+        <h2>🎁 Pending Book Donations</h2>
+
+        <p>Review donated books before adding them to the catalogue.</p>
+
+        {% if donations %}
+
+            {% for donation in donations %}
+
+                <div class="dashboard-card">
+
+                    <h3>{{ donation['title'] }}</h3>
+
+                    <p><strong>Donor:</strong>
+                        {{ donation['donor_name'] }}</p>
+
+                    <p><strong>Author:</strong>
+                        {{ donation['author'] }}</p>
+
+                    <p><strong>Category:</strong>
+                        {{ donation['category'] or 'Not specified' }}</p>
+
+                    <p><strong>Quantity:</strong>
+                        {{ donation['quantity'] }}</p>
+
+                    <p><strong>Status:</strong>
+                        {{ donation['status'] }}</p>
+
+                    <form action="{{ url_for('approve_donation', donation_id=donation['id']) }}"
+                          method="POST">
+
+                        <button type="submit">
+                            Approve Donation
+                        </button>
+
+                    </form>
+
+                    <form action="{{ url_for('reject_donation', donation_id=donation['id']) }}"
+                          method="POST">
+
+                        <button type="submit">
+                            Reject Donation
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>There are no pending donations to review.</p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Book Exchange Management -->
+
+    <section class="dashboard-section">
+
+        <h2>🔄 Book Exchange Management</h2>
+
+        <h3>All Exchange Listings</h3>
+
+        {% for exchange in exchanges %}
+
+            <div class="dashboard-card">
+
+                <h3>{{ exchange['offered_title'] }}</h3>
+
+                <p><strong>Owner:</strong>
+                    {{ exchange['owner_name'] }}</p>
+
+                <p><strong>Author:</strong>
+                    {{ exchange['offered_author'] }}</p>
+
+                <p><strong>Wants in Return:</strong>
+                    {{ exchange['desired_title'] }}</p>
+
+                <p><strong>Condition:</strong>
+                    {{ exchange['book_condition'] or 'Not specified' }}</p>
+
+                <p><strong>Status:</strong>
+                    {{ exchange['status'] }}</p>
+
+            </div>
+
+        {% else %}
+
+            <p>No book exchange listings available.</p>
+
+        {% endfor %}
+
+        <a class="dashboard-links"
+           href="{{ url_for('exchange_requests') }}">
+            Manage Exchange Requests
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>
